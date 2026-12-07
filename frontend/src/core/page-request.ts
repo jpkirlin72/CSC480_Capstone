@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { Api } from '../api';
+import { Api } from '../api/api';
 import { Session } from './session';
 
 export function serviceUnavailable(error: unknown) {

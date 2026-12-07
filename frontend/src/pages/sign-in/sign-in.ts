@@ -6,8 +6,8 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router } from '@angular/router';
-import { problemMessage } from '../core/page-request';
-import { Session } from '../core/session';
+import { problemMessage } from '../../core/page-request';
+import { Session } from '../../core/session';
 
 @Component({
   selector: 'deli-sign-in',

@@ -33,7 +33,7 @@ Stop Angular with Ctrl+C and the backend with the VS Code debugger. From the pro
 
 - In `frontend`, run `npm run check` for lint, Vitest, and the production build. Use `npm run test:watch` to rerun tests when files change.
 - In `backend`, run `mvnw.cmd verify` to run the backend tests and package the JAR.
-- Each Angular route has its own page class and template under `frontend/src/pages`. The Material shell owns the sidebar. Shared code manages session access, stock data, retry IDs, and the movement table.
+- Each Angular page has a component folder under `frontend/src/pages` with its template and any tests. Shared components follow the same layout, and the API client and tests live together in `frontend/src/api`. The Material shell owns the sidebar. Shared code manages session access, stock data, retry IDs, and the movement table.
 - One sample workflow starts with 100 lb of Turkey. Receive 20 lb, use 30 lb, and log 5 lb of waste. The balance should be 85 lb before and after audit finalization.
 
 ## Recipe presets

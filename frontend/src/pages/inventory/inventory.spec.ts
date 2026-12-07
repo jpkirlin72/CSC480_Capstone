@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
-import { Api } from '../api';
+import { Api } from '../../api/api';
 import { InventoryPage } from './inventory';
 
 describe('Inventory submission', () => {

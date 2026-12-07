@@ -4,10 +4,10 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { Api, Audit, Store } from '../api';
-import { PageRequest } from '../core/page-request';
-import { MovementTable } from '../shared/movement-table';
-import { PageFeedback } from '../shared/page-feedback';
+import { Api, Audit, Store } from '../../api/api';
+import { PageRequest } from '../../core/page-request';
+import { MovementTable } from '../../shared/movement-table/movement-table';
+import { PageFeedback } from '../../shared/page-feedback/page-feedback';
 
 @Component({
   selector: 'deli-audit',

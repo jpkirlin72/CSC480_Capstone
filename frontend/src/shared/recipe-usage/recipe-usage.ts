@@ -6,10 +6,10 @@ import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { Recipe } from '../api';
-import { PageRequest } from '../core/page-request';
-import { StockData } from '../core/stock-data';
-import { StockPosting } from '../core/stock-posting';
+import { Recipe } from '../../api/api';
+import { PageRequest } from '../../core/page-request';
+import { StockData } from '../../core/stock-data';
+import { StockPosting } from '../../core/stock-posting';
 
 @Component({
   selector: 'deli-recipe-usage',

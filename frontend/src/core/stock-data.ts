@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { Api, Item, Store } from '../api';
+import { Api, Item, Store } from '../api/api';
 
 @Injectable()
 export class StockData {

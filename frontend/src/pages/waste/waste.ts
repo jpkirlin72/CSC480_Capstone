@@ -4,12 +4,12 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { Api, Movement } from '../api';
-import { PageRequest } from '../core/page-request';
-import { StockData } from '../core/stock-data';
-import { StockPosting } from '../core/stock-posting';
-import { MovementTable } from '../shared/movement-table';
-import { PageFeedback } from '../shared/page-feedback';
+import { Api, Movement } from '../../api/api';
+import { PageRequest } from '../../core/page-request';
+import { StockData } from '../../core/stock-data';
+import { StockPosting } from '../../core/stock-posting';
+import { MovementTable } from '../../shared/movement-table/movement-table';
+import { PageFeedback } from '../../shared/page-feedback/page-feedback';
 
 @Component({
   selector: 'deli-waste',

@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
-import { Api, User } from '../api';
+import { Api, User } from '../api/api';
 import { StockPosting } from './stock-posting';
 
 @Injectable({ providedIn: 'root' })

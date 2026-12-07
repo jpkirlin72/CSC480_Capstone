@@ -6,11 +6,11 @@ import { MatCardModule } from '@angular/material/card';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { Api, Shipment } from '../api';
-import { PageRequest } from '../core/page-request';
-import { StockData } from '../core/stock-data';
-import { StockPosting } from '../core/stock-posting';
-import { PageFeedback } from '../shared/page-feedback';
+import { Api, Shipment } from '../../api/api';
+import { PageRequest } from '../../core/page-request';
+import { StockData } from '../../core/stock-data';
+import { StockPosting } from '../../core/stock-posting';
+import { PageFeedback } from '../../shared/page-feedback/page-feedback';
 
 @Component({
   selector: 'deli-shipments',

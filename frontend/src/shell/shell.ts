@@ -7,10 +7,10 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { map } from 'rxjs';
-import { roleNames, visibleDestinations } from './core/access';
-import { PageRequest } from './core/page-request';
-import { Session } from './core/session';
-import { PageFeedback } from './shared/page-feedback';
+import { roleNames, visibleDestinations } from '../core/access';
+import { PageRequest } from '../core/page-request';
+import { Session } from '../core/session';
+import { PageFeedback } from '../shared/page-feedback/page-feedback';
 
 @Component({
   selector: 'deli-shell',

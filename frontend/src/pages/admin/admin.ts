@@ -5,11 +5,11 @@ import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { Api, Item, ItemInput, Role, User } from '../api';
-import { roleNames } from '../core/access';
-import { PageRequest } from '../core/page-request';
-import { StockData } from '../core/stock-data';
-import { PageFeedback } from '../shared/page-feedback';
+import { Api, Item, ItemInput, Role, User } from '../../api/api';
+import { roleNames } from '../../core/access';
+import { PageRequest } from '../../core/page-request';
+import { StockData } from '../../core/stock-data';
+import { PageFeedback } from '../../shared/page-feedback/page-feedback';
 
 @Component({
   selector: 'deli-admin',

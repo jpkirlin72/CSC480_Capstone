@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { PageRequest } from '../core/page-request';
+import { PageRequest } from '../../core/page-request';
 
 @Component({
   selector: 'deli-page-feedback',

@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Api, Movement, MovementInput, RecipeUseInput, ShipmentLine, WasteReason } from '../api';
+import { Api, Movement, MovementInput, RecipeUseInput, ShipmentLine, WasteReason } from '../api/api';
 
 interface ItemQuantity { itemId: string; quantity: number | null; }
 export interface StockEntry extends ItemQuantity { note: string; }

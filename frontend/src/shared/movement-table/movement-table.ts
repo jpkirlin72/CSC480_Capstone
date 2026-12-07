@@ -1,7 +1,7 @@
 import { DecimalPipe, DatePipe } from '@angular/common';
 import { Component, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { Movement } from '../api';
+import { Movement } from '../../api/api';
 
 @Component({
   selector: 'deli-movement-table',

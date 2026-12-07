@@ -1,4 +1,4 @@
-import { Role } from '../api';
+import { Role } from '../api/api';
 
 export const managers: readonly Role[] = ['SHIFT_MANAGER', 'GENERAL_MANAGER'];
 export const administrators: readonly Role[] = ['GENERAL_MANAGER'];

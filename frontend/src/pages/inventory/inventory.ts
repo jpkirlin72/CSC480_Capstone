@@ -6,12 +6,12 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { Api, Recipe } from '../api';
-import { PageRequest } from '../core/page-request';
-import { StockData } from '../core/stock-data';
-import { StockPosting } from '../core/stock-posting';
-import { PageFeedback } from '../shared/page-feedback';
-import { RecipeUsage } from '../shared/recipe-usage';
+import { Api, Recipe } from '../../api/api';
+import { PageRequest } from '../../core/page-request';
+import { StockData } from '../../core/stock-data';
+import { StockPosting } from '../../core/stock-posting';
+import { PageFeedback } from '../../shared/page-feedback/page-feedback';
+import { RecipeUsage } from '../../shared/recipe-usage/recipe-usage';
 
 @Component({
   selector: 'deli-inventory',

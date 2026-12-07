@@ -3,11 +3,11 @@ import { Component, computed, inject, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { RouterLink } from '@angular/router';
-import { visibleDestinations } from '../core/access';
-import { PageRequest } from '../core/page-request';
-import { Session } from '../core/session';
-import { StockData } from '../core/stock-data';
-import { PageFeedback } from '../shared/page-feedback';
+import { visibleDestinations } from '../../core/access';
+import { PageRequest } from '../../core/page-request';
+import { Session } from '../../core/session';
+import { StockData } from '../../core/stock-data';
+import { PageFeedback } from '../../shared/page-feedback/page-feedback';
 
 @Component({
   selector: 'deli-home',
