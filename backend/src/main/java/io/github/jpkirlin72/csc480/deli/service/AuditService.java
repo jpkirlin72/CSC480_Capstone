@@ -1,5 +1,8 @@
-package io.github.jpkirlin72.csc480.deli;
+package io.github.jpkirlin72.csc480.deli.service;
 
+import io.github.jpkirlin72.csc480.deli.dto.Api;
+import io.github.jpkirlin72.csc480.deli.exception.ApiFault;
+import io.github.jpkirlin72.csc480.deli.repository.InventoryLedger;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
@@ -12,7 +15,7 @@ import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-class AuditService {
+public class AuditService {
     private final JdbcClient db;
     private final InventoryLedger ledger;
 
@@ -22,13 +25,13 @@ class AuditService {
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    Api.Audit get(LocalDate day) {
+    public Api.Audit get(LocalDate day) {
         validateDate(day);
         return snapshot(day);
     }
 
     @Transactional
-    Api.Audit finalizeDay(LocalDate day, Api.AuditInput input, String reviewer) {
+    public Api.Audit finalizeDay(LocalDate day, Api.AuditInput input, String reviewer) {
         validateDate(day);
         ledger.lockWrites();
         ledger.ensureAudit(day);

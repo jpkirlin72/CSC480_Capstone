@@ -1,4 +1,4 @@
-package io.github.jpkirlin72.csc480.deli;
+package io.github.jpkirlin72.csc480.deli.dto;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;

@@ -1,5 +1,7 @@
-package io.github.jpkirlin72.csc480.deli;
+package io.github.jpkirlin72.csc480.deli.controller;
 
+import io.github.jpkirlin72.csc480.deli.dto.Api;
+import io.github.jpkirlin72.csc480.deli.service.InventoryService;
 import jakarta.validation.Valid;
 import java.time.LocalDate;
 import java.util.List;
@@ -12,15 +14,13 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api")
 class InventoryController {
     private final InventoryService inventory;
-    private final InventoryLedger ledger;
 
-    InventoryController(InventoryService inventory, InventoryLedger ledger) {
+    InventoryController(InventoryService inventory) {
         this.inventory = inventory;
-        this.ledger = ledger;
     }
 
     @GetMapping("/store")
-    Api.Store store() { return ledger.store(); }
+    Api.Store store() { return inventory.store(); }
 
     @GetMapping("/items")
     List<Api.Item> items() { return inventory.items(); }

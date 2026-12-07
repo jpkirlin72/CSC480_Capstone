@@ -1,4 +1,4 @@
-package io.github.jpkirlin72.csc480.deli;
+package io.github.jpkirlin72.csc480.deli.exception;
 
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -19,7 +19,7 @@ class ApiErrors extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(ApiFault.class)
     ProblemDetail request(ApiFault error) {
-        return ProblemDetail.forStatusAndDetail(error.status, error.getMessage());
+        return ProblemDetail.forStatusAndDetail(error.getStatus(), error.getMessage());
     }
 
     @Override

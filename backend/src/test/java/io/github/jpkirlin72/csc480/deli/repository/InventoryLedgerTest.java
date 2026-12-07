@@ -1,8 +1,9 @@
-package io.github.jpkirlin72.csc480.deli;
+package io.github.jpkirlin72.csc480.deli.repository;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import io.github.jpkirlin72.csc480.deli.exception.ApiFault;
 import java.time.Instant;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
@@ -23,6 +24,6 @@ class InventoryLedgerTest {
         assertEquals(previousDay, ledger.requirePostingDate(previousDay, midnightInDenver.minusSeconds(1)));
         assertEquals(newDay, ledger.requirePostingDate(newDay, midnightInDenver));
         ApiFault fault = assertThrows(ApiFault.class, () -> ledger.requirePostingDate(previousDay, midnightInDenver));
-        assertEquals(HttpStatus.CONFLICT, fault.status);
+        assertEquals(HttpStatus.CONFLICT, fault.getStatus());
     }
 }

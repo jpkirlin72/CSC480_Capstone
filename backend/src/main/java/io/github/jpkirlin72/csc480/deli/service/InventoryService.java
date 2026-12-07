@@ -1,5 +1,10 @@
-package io.github.jpkirlin72.csc480.deli;
+package io.github.jpkirlin72.csc480.deli.service;
 
+import io.github.jpkirlin72.csc480.deli.dto.Api;
+import io.github.jpkirlin72.csc480.deli.entity.InventoryItem;
+import io.github.jpkirlin72.csc480.deli.exception.ApiFault;
+import io.github.jpkirlin72.csc480.deli.repository.InventoryItemRepository;
+import io.github.jpkirlin72.csc480.deli.repository.InventoryLedger;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -8,9 +13,9 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.HashMap;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
@@ -20,7 +25,7 @@ import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-class InventoryService {
+public class InventoryService {
     private final InventoryItemRepository items;
     private final InventoryLedger ledger;
     private final JdbcClient db;
@@ -33,12 +38,19 @@ class InventoryService {
         this.recipePresets = recipePresets;
     }
 
-    List<Api.Item> items() {
-        return items.findAllByOrderByNameAsc().stream().map(InventoryItem::view).toList();
+    public Api.Store store() { return ledger.store(); }
+
+    public List<Api.Item> items() {
+        return items.findAllByOrderByNameAsc().stream().map(InventoryService::view).toList();
+    }
+
+    private static Api.Item view(InventoryItem item) {
+        return new Api.Item(item.getId(), item.getName(), item.getUnit(), item.getQuantity(),
+                item.getMinimumQuantity(), item.isActive(), item.getVersion());
     }
 
     @Transactional
-    Api.Item saveItem(UUID id, Api.ItemInput input) {
+    public Api.Item saveItem(UUID id, Api.ItemInput input) {
         ledger.lockWrites();
         LocalDate day = ledger.store().today();
         InventoryItem item = id == null
@@ -46,26 +58,24 @@ class InventoryService {
                 : item(id);
         if (id != null) {
             if (input.version() == null) throw ApiFault.bad("Include the catalog item's displayed version.");
-            if (!item.version.equals(input.version())) {
+            if (!item.getVersion().equals(input.version())) {
                 throw ApiFault.conflict("The catalog item changed. Refresh and reopen it before editing.");
             }
         }
-        if (items.existsByNameIgnoreCaseAndIdNot(input.name().trim(), item.id)) {
+        if (items.existsByNameIgnoreCaseAndIdNot(input.name().trim(), item.getId())) {
             throw ApiFault.conflict("An item with that name already exists.");
         }
-        if (!item.unit.equals(input.unit().trim())) {
+        if (!item.getUnit().equals(input.unit().trim())) {
             throw ApiFault.bad("An item's measurement unit is fixed. Create a new item for a different unit.");
         }
         ledger.ensureAudit(day);
-        ledger.invalidateOpenAuditsFrom(item.createdOn);
-        item.name = input.name().trim();
-        item.minimumQuantity = input.minimumQuantity();
-        item.active = input.active();
-        return items.saveAndFlush(item).view();
+        ledger.invalidateOpenAuditsFrom(item.getCreatedOn());
+        item.updateDetails(input.name().trim(), input.minimumQuantity(), input.active());
+        return view(items.saveAndFlush(item));
     }
 
     @Transactional
-    Api.Movement record(Api.MovementInput input, String author, boolean manager) {
+    public Api.Movement record(Api.MovementInput input, String author, boolean manager) {
         if (input.kind() == Api.Kind.RECEIPT) throw ApiFault.bad("Record receipts on the Shipments screen.");
         boolean adjustment = input.kind() == Api.Kind.ADJUSTMENT;
         if (adjustment && !manager) throw new ApiFault(HttpStatus.FORBIDDEN, "Adjustments require a manager.");
@@ -106,24 +116,24 @@ class InventoryService {
         return ledger.movement(id);
     }
 
-    List<Api.Recipe> recipes() {
+    public List<Api.Recipe> recipes() {
         var presets = recipePresets.all();
         if (presets.isEmpty()) return List.of();
         var ingredientIds = presets.stream().flatMap(preset -> preset.ingredients().stream())
                 .map(RecipePresets.Ingredient::itemId).distinct().toList();
         var catalog = items.findAllById(ingredientIds).stream()
-                .collect(Collectors.toMap(item -> item.id, item -> item));
+                .collect(Collectors.toMap(InventoryItem::getId, item -> item));
         return presets.stream()
                 .filter(preset -> preset.ingredients().stream().allMatch(line -> catalog.containsKey(line.itemId())))
                 .map(preset -> new Api.Recipe(preset.id(), preset.name(), preset.ingredients().stream()
                         .map(line -> {
                             var item = catalog.get(line.itemId());
-                            return new Api.RecipeIngredient(item.id, item.name, item.unit, line.perServing());
+                            return new Api.RecipeIngredient(item.getId(), item.getName(), item.getUnit(), line.perServing());
                         }).toList())).toList();
     }
 
     @Transactional
-    Api.RecipeUse recordRecipe(Api.RecipeUseInput input, String author) {
+    public Api.RecipeUse recordRecipe(Api.RecipeUseInput input, String author) {
         var versions = new HashMap<UUID, Long>();
         for (Api.RecipeUseLine line : input.lines()) {
             if (versions.put(line.itemId(), line.itemVersion()) != null) {
@@ -159,13 +169,11 @@ class InventoryService {
     }
 
     private Api.RecipeUse recipeUse(UUID batchId) {
-        var movements = db.sql(InventoryLedger.MOVEMENTS + " where m.recipe_batch_id = ? order by i.name, m.id")
-                .param(batchId).query(InventoryLedger::movement).list();
-        return new Api.RecipeUse(batchId, movements);
+        return new Api.RecipeUse(batchId, ledger.recipeMovements(batchId));
     }
 
     @Transactional
-    Api.Shipment receive(Api.ShipmentInput input, String author) {
+    public Api.Shipment receive(Api.ShipmentInput input, String author) {
         var lineItems = new HashSet<UUID>();
         var parts = new ArrayList<Object>();
         String reference = input.reference().trim();
@@ -199,14 +207,14 @@ class InventoryService {
                        String reason, String author, LocalDate date, OffsetDateTime time,
                        UUID shipmentId, UUID correctsId, UUID recipeBatchId) {
         InventoryItem item = item(itemId);
-        if (item.version != version) throw ApiFault.conflict("Stock changed. Refresh and review the entry.");
-        if (!item.active && kind != Api.Kind.ADJUSTMENT) throw ApiFault.bad("This item is inactive.");
-        BigDecimal next = item.quantity.add(delta);
+        if (item.getVersion() != version) throw ApiFault.conflict("Stock changed. Refresh and review the entry.");
+        if (!item.isActive() && kind != Api.Kind.ADJUSTMENT) throw ApiFault.bad("This item is inactive.");
+        BigDecimal next = item.getQuantity().add(delta);
         if (next.signum() < 0) {
-            throw ApiFault.conflict("Insufficient stock for " + item.name + ". Verify the quantity or correct the stock first.");
+            throw ApiFault.conflict("Insufficient stock for " + item.getName() + ". Verify the quantity or correct the stock first.");
         }
         if (next.compareTo(new BigDecimal("99999999999.999")) > 0) throw ApiFault.bad("The resulting quantity is too large.");
-        item.quantity = next;
+        item.setQuantity(next);
         items.saveAndFlush(item);
 
         UUID id = UUID.randomUUID();
@@ -222,28 +230,19 @@ class InventoryService {
         return items.findById(id).orElseThrow(() -> ApiFault.missing("Item not found."));
     }
 
-    Api.Page<Api.Movement> history(UUID itemId, LocalDate date, Api.Kind kind, int page) {
-        StringBuilder query = new StringBuilder(InventoryLedger.MOVEMENTS).append(" where true");
-        var arguments = new ArrayList<Object>();
-        if (itemId != null) { query.append(" and m.item_id = ?"); arguments.add(itemId); }
-        if (date != null) { query.append(" and m.business_date = ?"); arguments.add(date); }
-        if (kind != null) { query.append(" and m.kind = ?"); arguments.add(kind.name()); }
-        query.append(" order by m.entered_at desc, m.id desc limit 51 offset ?");
-        arguments.add(Math.max(0, page) * 50L);
-        List<Api.Movement> result = db.sql(query.toString()).params(arguments).query(InventoryLedger::movement).list();
-        return new Api.Page<>(result.subList(0, Math.min(50, result.size())), result.size() > 50);
+    public Api.Page<Api.Movement> history(UUID itemId, LocalDate date, Api.Kind kind, int page) {
+        return ledger.history(itemId, date, kind, page);
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    Api.Page<Api.Shipment> shipments(int page) {
+    public Api.Page<Api.Shipment> shipments(int page) {
         var headers = db.sql("select id, reference, author, received_at from shipment order by received_at desc, id desc limit 21 offset ?")
                 .param(Math.max(0, page) * 20L).query(InventoryService::shipmentHeader).list();
         if (headers.isEmpty()) return new Api.Page<>(List.of(), false);
 
         var visible = headers.stream().limit(20).toList();
         var ids = visible.stream().map(ShipmentHeader::id).toList();
-        var linesByShipment = db.sql(InventoryLedger.MOVEMENTS + " where m.shipment_id in (:ids) order by i.name, m.id")
-                .param("ids", ids).query(InventoryLedger::movement).list().stream()
+        var linesByShipment = ledger.shipmentMovements(ids).stream()
                 .collect(Collectors.groupingBy(Api.Movement::shipmentId));
         return new Api.Page<>(visible.stream().map(header ->
                 header.view(linesByShipment.getOrDefault(header.id(), List.of()))).toList(), headers.size() > 20);
@@ -252,9 +251,7 @@ class InventoryService {
     private Api.Shipment shipment(UUID id) {
         var header = db.sql("select id, reference, author, received_at from shipment where id = ?").param(id)
                 .query(InventoryService::shipmentHeader).single();
-        var lines = db.sql(InventoryLedger.MOVEMENTS + " where m.shipment_id = ? order by i.name, m.id")
-                .param(id).query(InventoryLedger::movement).list();
-        return header.view(lines);
+        return header.view(ledger.shipmentMovements(List.of(id)));
     }
 
     private static ShipmentHeader shipmentHeader(ResultSet row, int n) throws SQLException {

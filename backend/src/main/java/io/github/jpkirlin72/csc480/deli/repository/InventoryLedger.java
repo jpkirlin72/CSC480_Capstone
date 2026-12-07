@@ -1,5 +1,7 @@
-package io.github.jpkirlin72.csc480.deli;
+package io.github.jpkirlin72.csc480.deli.repository;
 
+import io.github.jpkirlin72.csc480.deli.dto.Api;
+import io.github.jpkirlin72.csc480.deli.exception.ApiFault;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -9,6 +11,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Optional;
@@ -18,8 +21,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 @Repository
-class InventoryLedger {
-    static final String MOVEMENTS = """
+public class InventoryLedger {
+    private static final String MOVEMENTS = """
             select m.*, i.name as item_name, i.unit
             from stock_movement m join inventory_item i on i.id = m.item_id
             """;
@@ -32,11 +35,11 @@ class InventoryLedger {
         this.zone = ZoneId.of(storeZone);
     }
 
-    Api.Store store() { return new Api.Store(businessDateAt(Instant.now()), zone.getId()); }
+    public Api.Store store() { return new Api.Store(businessDateAt(Instant.now()), zone.getId()); }
 
     LocalDate businessDateAt(Instant timestamp) { return timestamp.atZone(zone).toLocalDate(); }
 
-    LocalDate requirePostingDate(LocalDate expected, Instant timestamp) {
+    public LocalDate requirePostingDate(LocalDate expected, Instant timestamp) {
         LocalDate actual = businessDateAt(timestamp);
         if (!actual.equals(expected)) {
             throw ApiFault.conflict("The store date changed. Refresh and verify the business date before posting.");
@@ -44,27 +47,27 @@ class InventoryLedger {
         return actual;
     }
 
-    void lockWrites() {
+    public void lockWrites() {
         db.sql("select id from inventory_write_gate where id = 1 for update").query(Integer.class).single();
     }
 
-    void ensureAudit(LocalDate day) {
+    public void ensureAudit(LocalDate day) {
         db.sql("insert into daily_audit(business_date) values (?) on conflict do nothing").param(day).update();
     }
 
-    void invalidateOpenAuditsFrom(LocalDate day) {
+    public void invalidateOpenAuditsFrom(LocalDate day) {
         db.sql("update daily_audit set revision = revision + 1 where status = 'OPEN' and business_date >= ?")
                 .param(day).update();
     }
 
-    void advanceOpenAudit(LocalDate day) {
+    public void advanceOpenAudit(LocalDate day) {
         ensureAudit(day);
         int updated = db.sql("update daily_audit set revision = revision + 1 where business_date = ? and status = 'OPEN'")
                 .param(day).update();
         if (updated == 0) throw ApiFault.conflict("The business day is finalized. Record new movements on the next business day.");
     }
 
-    Optional<UUID> replay(UUID requestId, String fingerprint) {
+    public Optional<UUID> replay(UUID requestId, String fingerprint) {
         return db.sql("select fingerprint, result_id from operation_request where request_id = ?")
                 .param(requestId).query((rs, n) -> {
                     if (!fingerprint.equals(rs.getString("fingerprint"))) {
@@ -74,11 +77,11 @@ class InventoryLedger {
                 }).optional();
     }
 
-    void remember(UUID requestId, String fingerprint, UUID result) {
+    public void remember(UUID requestId, String fingerprint, UUID result) {
         db.sql("insert into operation_request values (?, ?, ?)").params(requestId, fingerprint, result).update();
     }
 
-    static String fingerprint(Object... parts) {
+    public static String fingerprint(Object... parts) {
         StringBuilder canonical = new StringBuilder();
         for (Object part : parts) {
             String value = String.valueOf(part);
@@ -92,12 +95,12 @@ class InventoryLedger {
         }
     }
 
-    Api.Movement movement(UUID id) {
+    public Api.Movement movement(UUID id) {
         return db.sql(MOVEMENTS + " where m.id = ?").param(id).query(InventoryLedger::movement).optional()
                 .orElseThrow(() -> ApiFault.missing("Movement not found."));
     }
 
-    List<Api.Movement> dayMovements(LocalDate day) {
+    public List<Api.Movement> dayMovements(LocalDate day) {
         return db.sql("""
                 select m.*, coalesce(a.name, i.name) as item_name, i.unit
                 from stock_movement m
@@ -107,7 +110,29 @@ class InventoryLedger {
                 """).param(day).query(InventoryLedger::movement).list();
     }
 
-    static Api.Movement movement(ResultSet row, int n) throws SQLException {
+    public Api.Page<Api.Movement> history(UUID itemId, LocalDate date, Api.Kind kind, int page) {
+        StringBuilder query = new StringBuilder(MOVEMENTS).append(" where true");
+        var arguments = new ArrayList<Object>();
+        if (itemId != null) { query.append(" and m.item_id = ?"); arguments.add(itemId); }
+        if (date != null) { query.append(" and m.business_date = ?"); arguments.add(date); }
+        if (kind != null) { query.append(" and m.kind = ?"); arguments.add(kind.name()); }
+        query.append(" order by m.entered_at desc, m.id desc limit 51 offset ?");
+        arguments.add(Math.max(0, page) * 50L);
+        List<Api.Movement> result = db.sql(query.toString()).params(arguments).query(InventoryLedger::movement).list();
+        return new Api.Page<>(result.subList(0, Math.min(50, result.size())), result.size() > 50);
+    }
+
+    public List<Api.Movement> recipeMovements(UUID batchId) {
+        return db.sql(MOVEMENTS + " where m.recipe_batch_id = ? order by i.name, m.id")
+                .param(batchId).query(InventoryLedger::movement).list();
+    }
+
+    public List<Api.Movement> shipmentMovements(List<UUID> shipmentIds) {
+        return db.sql(MOVEMENTS + " where m.shipment_id in (:ids) order by i.name, m.id")
+                .param("ids", shipmentIds).query(InventoryLedger::movement).list();
+    }
+
+    private static Api.Movement movement(ResultSet row, int n) throws SQLException {
         return new Api.Movement(row.getObject("id", UUID.class), row.getObject("item_id", UUID.class),
                 row.getString("item_name"), row.getString("unit"), Api.Kind.valueOf(row.getString("kind")),
                 row.getBigDecimal("delta"), row.getString("reason"), row.getString("author"),
@@ -116,7 +141,7 @@ class InventoryLedger {
                 row.getObject("corrects_id", UUID.class));
     }
 
-    static Instant instant(ResultSet row, String column) throws SQLException {
+    public static Instant instant(ResultSet row, String column) throws SQLException {
         OffsetDateTime value = row.getObject(column, OffsetDateTime.class);
         return value == null ? null : value.toInstant();
     }

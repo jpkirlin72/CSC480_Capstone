@@ -1,4 +1,4 @@
-package io.github.jpkirlin72.csc480.deli;
+package io.github.jpkirlin72.csc480.deli.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
