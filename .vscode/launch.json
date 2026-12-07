@@ -5,7 +5,7 @@
       "type": "java",
       "name": "Deli Inventory Backend",
       "request": "launch",
-      "mainClass": "edu.csuglobal.deli.DeliApplication",
+      "mainClass": "io.github.jpkirlin72.csc480.deli.DeliApplication",
       "cwd": "${workspaceFolder}/backend",
       "envFile": "${workspaceFolder}/.env",
       "env": {

@@ -1,4 +1,4 @@
-package edu.csuglobal.deli;
+package io.github.jpkirlin72.csc480.deli;
 
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;

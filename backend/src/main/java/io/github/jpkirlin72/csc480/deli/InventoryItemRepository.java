@@ -1,4 +1,4 @@
-package edu.csuglobal.deli;
+package io.github.jpkirlin72.csc480.deli;
 
 import java.util.List;
 import java.util.UUID;

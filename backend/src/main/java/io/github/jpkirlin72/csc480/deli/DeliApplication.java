@@ -1,4 +1,4 @@
-package edu.csuglobal.deli;
+package io.github.jpkirlin72.csc480.deli;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
