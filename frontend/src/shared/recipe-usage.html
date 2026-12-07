@@ -1,0 +1,53 @@
+<mat-card appearance="outlined" class="section-card">
+  <mat-card-content>
+    <h2>Record from recipe</h2>
+    <form #recipeForm="ngForm" (ngSubmit)="submit()">
+      <fieldset [disabled]="request.busy()">
+        <div class="form-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Recipe</mat-label>
+            <select matNativeControl name="recipe" [ngModel]="posting.recipeUse.recipeId"
+              (ngModelChange)="choose($event)" required>
+              <option value="">Select a recipe</option>
+              @for (recipe of recipes(); track recipe.id) {
+                <option [value]="recipe.id">{{ recipe.name }}</option>
+              }
+            </select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Servings</mat-label>
+            <input matInput name="servings" type="number" min="1" max="100" step="1"
+              [(ngModel)]="posting.recipeUse.servings" required>
+          </mat-form-field>
+        </div>
+        @if (selected; as recipe) {
+          <p class="muted">Uncheck any ingredient that was left out of this batch.</p>
+          <div class="table-scroll section-card pagination">
+            <table aria-label="Recipe ingredient preview">
+              <thead><tr><th scope="col">Ingredient</th><th scope="col">Quantity to use</th></tr></thead>
+              <tbody>
+                @for (line of recipe.ingredients; track line.itemId) {
+                  @let included = !posting.recipeUse.omitted.includes(line.itemId);
+                  <tr>
+                    <th scope="row">
+                      <mat-checkbox [checked]="included" [disabled]="request.busy()"
+                        (change)="toggle(line.itemId, $event.checked)">{{ line.itemName }}</mat-checkbox>
+                    </th>
+                    <td>
+                      @if (!included) { <span class="muted">Omitted</span> }
+                      @else if (validServings) { {{ line.perServing * (posting.recipeUse.servings ?? 0) | number:'1.0-3' }} {{ line.unit }} }
+                      @else { — }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+        <button mat-flat-button [disabled]="request.stale() || recipeForm.invalid || !validServings || !included.length">
+          Record recipe usage
+        </button>
+      </fieldset>
+    </form>
+  </mat-card-content>
+</mat-card>

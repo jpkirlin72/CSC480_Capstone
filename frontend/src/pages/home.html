@@ -1,0 +1,43 @@
+<header class="page-head">
+  <div>
+    <h1>Home</h1>
+    @if (stock.store(); as store) { <p class="muted">Business date {{ store.today }} · {{ store.zone }}</p> }
+  </div>
+  <button mat-stroked-button type="button" (click)="refresh()" [disabled]="request.busy()">Refresh</button>
+</header>
+<deli-page-feedback [request]="request" />
+@if (stock.store()) {
+  <section class="grid summary-grid" aria-label="Stock overview">
+    <mat-card appearance="outlined">
+      <mat-card-content>
+        <h2>Active items</h2>
+        <p class="stat">{{ stock.activeItems().length }}</p>
+        <a mat-button routerLink="/inventory">Open inventory</a>
+      </mat-card-content>
+    </mat-card>
+    <mat-card appearance="outlined">
+      <mat-card-content>
+        <h2>Low stock <span class="muted">({{ lowStock().length }})</span></h2>
+        @if (lowStock().length) {
+          <ul class="compact-list">
+            @for (item of lowStock().slice(0, 5); track item.id) {
+              <li>{{ item.name }} · {{ item.quantity | number:'1.0-3' }} {{ item.unit }} on hand</li>
+            }
+          </ul>
+          @if (lowStock().length > 5) { <a mat-button routerLink="/inventory">View remaining items</a> }
+        } @else { <p class="muted">Stock is above the minimum for all active items.</p> }
+      </mat-card-content>
+    </mat-card>
+  </section>
+} @else if (request.busy()) { <p role="status">Loading stock…</p> }
+<h2 class="section-title">Tasks</h2>
+<section class="grid task-grid" aria-label="Available tasks">
+  @for (link of links(); track link.path) {
+    <mat-card appearance="outlined">
+      <mat-card-content>
+        <h3><a [routerLink]="link.path">{{ link.label }}</a></h3>
+        <p class="muted">{{ link.description }}</p>
+      </mat-card-content>
+    </mat-card>
+  }
+</section>

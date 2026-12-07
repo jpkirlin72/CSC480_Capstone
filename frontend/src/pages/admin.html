@@ -1,0 +1,68 @@
+<header class="page-head">
+  <h1>Admin</h1>
+  <button mat-stroked-button type="button" (click)="refresh()" [disabled]="request.busy()">Refresh</button>
+</header>
+<deli-page-feedback [request]="request" />
+<section class="stack" aria-label="Administration">
+  <mat-card appearance="outlined">
+    <mat-card-content>
+      <h2>Item catalog</h2>
+      <form #catalogForm="ngForm" (ngSubmit)="saveItem()">
+        <fieldset class="form-row" [disabled]="request.busy()">
+          <mat-form-field appearance="outline">
+            <mat-label>Item name</mat-label>
+            <input matInput name="name" maxlength="120" [(ngModel)]="itemForm.name" required>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Base unit</mat-label>
+            <input matInput name="unit" maxlength="24" [(ngModel)]="itemForm.unit" [readonly]="!!editingItem" required>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Low stock at</mat-label>
+            <input matInput name="minimum" type="number" min="0" step=".001" [(ngModel)]="itemForm.minimumQuantity" required>
+          </mat-form-field>
+          <mat-checkbox name="active" [(ngModel)]="itemForm.active" [disabled]="request.busy()">Active</mat-checkbox>
+          <button mat-flat-button [disabled]="request.stale() || catalogForm.invalid">{{ editingItem ? 'Save item' : 'Add item' }}</button>
+          @if (editingItem) { <button mat-button type="button" (click)="resetItem()">Cancel edit</button> }
+        </fieldset>
+      </form>
+      <ul class="record-list">
+        @for (item of stock.items(); track item.id) {
+          <li><span>{{ item.name }} ({{ item.unit }}) · {{ item.active ? 'Active' : 'Inactive' }}</span>
+            <button mat-button type="button" (click)="editItem(item)" [disabled]="request.busy()"
+              [attr.aria-label]="'Edit ' + item.name">Edit</button></li>
+        } @empty { <li class="muted">No items to display.</li> }
+      </ul>
+    </mat-card-content>
+  </mat-card>
+  <mat-card appearance="outlined">
+    <mat-card-content>
+      <h2>Staff accounts</h2>
+      <form #staffForm="ngForm" (ngSubmit)="addUser()">
+        <fieldset class="form-row" [disabled]="request.busy()">
+          <mat-form-field appearance="outline">
+            <mat-label>Username</mat-label>
+            <input matInput name="staffUsername" pattern="[a-z0-9][a-z0-9._-]{2,63}" [(ngModel)]="userForm.username" required>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Initial password</mat-label>
+            <input matInput name="staffPassword" type="password" autocomplete="new-password" minlength="10" maxlength="72"
+              [(ngModel)]="userForm.password" required>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Role</mat-label>
+            <select matNativeControl name="role" [(ngModel)]="userForm.role">
+              <option value="EMPLOYEE">Employee</option><option value="SHIFT_MANAGER">Shift manager</option>
+              <option value="GENERAL_MANAGER">General manager</option>
+            </select>
+          </mat-form-field>
+          <button mat-flat-button [disabled]="request.stale() || staffForm.invalid">Create account</button>
+        </fieldset>
+      </form>
+      <ul class="record-list">
+        @for (account of users(); track account.username) { <li>{{ account.username }} · {{ roleNames[account.role] }}</li> }
+        @empty { <li class="muted">No staff accounts to display.</li> }
+      </ul>
+    </mat-card-content>
+  </mat-card>
+</section>

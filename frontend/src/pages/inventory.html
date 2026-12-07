@@ -1,0 +1,46 @@
+<header class="page-head">
+  <h1>Inventory</h1>
+  <button mat-stroked-button type="button" (click)="refresh()" [disabled]="request.busy()">Refresh</button>
+</header>
+<deli-page-feedback [request]="request" />
+@if (recipes().length) { <deli-recipe-usage [recipes]="recipes()" /> }
+<mat-card appearance="outlined">
+  <mat-card-content>
+    <h2>Record usage</h2>
+    <form #usageForm="ngForm" (ngSubmit)="save()">
+      <fieldset class="form-row" [disabled]="request.busy()">
+        <mat-form-field appearance="outline">
+          <mat-label>Item</mat-label>
+          <select matNativeControl name="usageItem" [(ngModel)]="posting.usage.itemId" required>
+            <option value="">Select an item</option>
+            @for (item of stock.activeItems(); track item.id) {
+              <option [value]="item.id">{{ item.name }} ({{ item.unit }})</option>
+            }
+          </select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Quantity</mat-label>
+          <input matInput name="usageQuantity" type="number" min=".001" step=".001" [(ngModel)]="posting.usage.quantity" required>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Note</mat-label>
+          <input matInput name="usageNote" maxlength="200" [(ngModel)]="posting.usage.note">
+        </mat-form-field>
+        <button mat-flat-button [disabled]="request.stale() || usageForm.invalid">Record usage</button>
+      </fieldset>
+    </form>
+  </mat-card-content>
+</mat-card>
+<h2 class="section-title">Stock on hand</h2>
+<div class="table-scroll"><table aria-label="Stock on hand">
+  <thead><tr><th scope="col">Item</th><th scope="col">Provisional stock</th><th scope="col">Unit</th><th scope="col">Status</th></tr></thead>
+  <tbody>
+    @for (item of stock.items(); track item.id) {
+      <tr><th scope="row">{{ item.name }}</th><td>{{ item.quantity | number:'1.0-3' }}</td><td>{{ item.unit }}</td>
+        <td [class.low]="item.active && item.quantity <= item.minimumQuantity">{{ !item.active ? 'Inactive' :
+          item.quantity <= item.minimumQuantity ? 'Low stock' : 'In stock' }}</td></tr>
+    } @empty {
+      <tr><td colspan="4">{{ request.busy() ? 'Loading stock…' : 'No catalog items to display.' }}</td></tr>
+    }
+  </tbody>
+</table></div>

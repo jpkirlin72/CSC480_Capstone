@@ -1,0 +1,22 @@
+<div class="table-scroll"><table aria-label="Stock movements">
+  <thead><tr>
+    <th scope="col">Date</th><th scope="col">Item</th><th scope="col">Type</th><th scope="col">Change</th>
+    <th scope="col">Reason</th><th scope="col">Staff</th><th scope="col">Review</th>
+    @if (canCorrect()) { <th scope="col">Correction</th> }
+  </tr></thead>
+  <tbody>
+    @for (move of movements(); track move.id) {
+      <tr>
+        <td>{{ move.businessDate }}<br><span class="muted">{{ move.enteredAt | date:'shortTime' }}</span></td>
+        <th scope="row">{{ move.itemName }}</th>
+        <td>{{ move.kind === 'ADJUSTMENT' ? 'Correction' : (move.kind.slice(0, 1) + move.kind.slice(1).toLowerCase()) }}</td>
+        <td>{{ move.delta | number:'1.0-3' }} {{ move.unit }}</td>
+        <td>{{ move.reason || '—' }} @if (move.correctsId) { <br><small>Original: {{ move.correctsId }}</small> }</td>
+        <td>{{ move.author }}</td><td>{{ move.status === 'REVIEWED' ? 'Reviewed' : 'Pending review' }}</td>
+        @if (canCorrect()) {
+          <td><button mat-button type="button" (click)="correct.emit(move)" [disabled]="disabled()">Correct</button></td>
+        }
+      </tr>
+    } @empty { <tr><td [attr.colspan]="canCorrect() ? 8 : 7">No movements to display.</td></tr> }
+  </tbody>
+</table></div>

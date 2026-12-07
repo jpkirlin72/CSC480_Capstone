@@ -1,0 +1,31 @@
+<mat-toolbar class="top-bar">
+  @if (compact()) {
+    <button mat-button type="button" aria-label="Navigation menu" aria-controls="main-navigation"
+      [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen())">Menu</button>
+  }
+  <a class="brand" routerLink="/">Deli Inventory</a>
+  <span class="toolbar-spacer"></span>
+  @if (session.user(); as user) {
+    <span class="account-name"><strong>{{ user.username }}</strong><span>{{ roleNames[user.role] }}</span></span>
+  }
+  <button mat-button type="button" (click)="signOut()" [disabled]="request.busy()">Sign out</button>
+</mat-toolbar>
+<mat-sidenav-container class="shell">
+  <mat-sidenav id="main-navigation" [mode]="compact() ? 'over' : 'side'"
+    [opened]="!compact() || menuOpen()" (openedChange)="compact() && menuOpen.set($event)">
+    <mat-nav-list aria-label="Main navigation">
+      <a mat-list-item routerLink="/" routerLinkActive="selected" [routerLinkActiveOptions]="{ exact: true }"
+        ariaCurrentWhenActive="page" (click)="menuOpen.set(false)">Home</a>
+      @for (link of links(); track link.path) {
+        <a mat-list-item [routerLink]="link.path" routerLinkActive="selected"
+          ariaCurrentWhenActive="page" (click)="menuOpen.set(false)">{{ link.label }}</a>
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+  <mat-sidenav-content>
+    <main class="page">
+      <deli-page-feedback [request]="request" />
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

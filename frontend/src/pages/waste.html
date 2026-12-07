@@ -1,0 +1,41 @@
+<header class="page-head">
+  <h1>Waste</h1>
+  <button mat-stroked-button type="button" (click)="refresh()" [disabled]="request.busy()">Refresh</button>
+</header>
+<deli-page-feedback [request]="request" />
+<mat-card appearance="outlined">
+  <mat-card-content>
+    <h2>Log waste</h2>
+    <form #wasteForm="ngForm" (ngSubmit)="save()">
+      <fieldset class="form-row" [disabled]="request.busy()">
+        <mat-form-field appearance="outline">
+          <mat-label>Item</mat-label>
+          <select matNativeControl name="wasteItem" [(ngModel)]="posting.waste.itemId" required>
+            <option value="">Select an item</option>
+            @for (item of stock.activeItems(); track item.id) {
+              <option [value]="item.id">{{ item.name }} ({{ item.unit }})</option>
+            }
+          </select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Quantity</mat-label>
+          <input matInput name="wasteQuantity" type="number" min=".001" step=".001" [(ngModel)]="posting.waste.quantity" required>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Reason</mat-label>
+          <select matNativeControl name="category" [(ngModel)]="posting.waste.category" required>
+            <option value="SPOILAGE">Spoilage</option><option value="DAMAGE">Damage</option>
+            <option value="CONTAMINATION">Contamination</option><option value="OTHER">Other</option>
+          </select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Note</mat-label>
+          <input matInput name="wasteNote" maxlength="200" [(ngModel)]="posting.waste.note">
+        </mat-form-field>
+        <button mat-flat-button [disabled]="request.stale() || wasteForm.invalid">Record waste</button>
+      </fieldset>
+    </form>
+  </mat-card-content>
+</mat-card>
+<h2 class="section-title">Recent waste</h2>
+<deli-movement-table [movements]="movements()" />

@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Deli Inventory Backend",
+      "request": "launch",
+      "mainClass": "edu.csuglobal.deli.DeliApplication",
+      "cwd": "${workspaceFolder}/backend",
+      "envFile": "${workspaceFolder}/.env",
+      "env": {
+        "SPRING_PROFILES_ACTIVE": "demo",
+        "DELI_DB_URL": "jdbc:postgresql://127.0.0.1:5432/deli_inventory",
+        "DELI_DB_USER": "deli",
+        "DELI_PORT": "9020"
+      }
+    }
+  ]
+}

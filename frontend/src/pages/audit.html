@@ -1,0 +1,57 @@
+<header class="page-head">
+  <h1>Daily Audit</h1>
+  <button mat-stroked-button type="button" (click)="refresh()" [disabled]="request.busy()">Refresh</button>
+</header>
+<deli-page-feedback [request]="request" />
+<div class="form-row">
+  <mat-form-field appearance="outline">
+    <mat-label>Business date</mat-label>
+    <input matInput type="date" [ngModel]="auditDate" (ngModelChange)="chooseDate($event)"
+      [disabled]="request.busy()" [max]="store()?.today ?? ''">
+  </mat-form-field>
+  @if (audit(); as review) {
+    <p><strong>{{ review.status === 'FINALIZED' ? 'Finalized' : 'Open' }}</strong>
+      @if (review.reviewer) { · Reviewed by {{ review.reviewer }} }
+      @if (store(); as info) { <span class="muted"> · {{ info.zone }}</span> }
+    </p>
+  }
+</div>
+@if (audit(); as review) {
+  <form #auditForm="ngForm" (ngSubmit)="finalize()">
+    <fieldset [disabled]="request.busy()">
+      <div class="table-scroll"><table aria-label="Stock reconciliation">
+        <thead><tr>
+          <th scope="col">Item</th><th scope="col">Opening</th><th scope="col">Received</th><th scope="col">Used</th>
+          <th scope="col">Waste</th><th scope="col">Corrections</th><th scope="col">Expected</th>
+          <th scope="col">Count</th><th scope="col">Discrepancy note</th>
+        </tr></thead>
+        <tbody>
+          @for (row of review.rows; track row.itemId) {
+            <tr>
+              <th scope="row">{{ row.name }} ({{ row.unit }})</th>
+              <td>{{ row.opening | number:'1.0-3' }}</td><td>{{ row.receipts | number:'1.0-3' }}</td>
+              <td>{{ row.usage | number:'1.0-3' }}</td><td>{{ row.waste | number:'1.0-3' }}</td>
+              <td>{{ row.corrections | number:'1.0-3' }}</td><td><strong>{{ row.expected | number:'1.0-3' }}</strong></td>
+              @if (review.status === 'OPEN' && counts[row.itemId]; as rowCount) {
+                <td><input class="table-input count-input" [attr.aria-label]="'Count for ' + row.name" [name]="'actual' + row.itemId"
+                  type="number" min="0" step=".001" [(ngModel)]="rowCount.actual"></td>
+                <td><input class="table-input note-input" [attr.aria-label]="'Discrepancy note for ' + row.name" [name]="'note' + row.itemId"
+                  maxlength="240" [(ngModel)]="rowCount.note"></td>
+              } @else {
+                <td>{{ row.actual === null ? '—' : (row.actual | number:'1.0-3') }}</td><td>{{ row.note || '—' }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table></div>
+      @if (review.status === 'OPEN') {
+        <div class="actions pagination">
+          <button mat-flat-button [disabled]="request.stale() || auditForm.invalid">Finalize audit</button>
+          <p class="muted">Counts are optional. Explain any difference you record. Finalizing closes this business day.</p>
+        </div>
+      }
+    </fieldset>
+  </form>
+  <h2 class="section-title">Movements in this review</h2>
+  <deli-movement-table [movements]="review.movements" />
+}

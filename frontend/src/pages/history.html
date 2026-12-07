@@ -1,0 +1,59 @@
+<header class="page-head">
+  <h1>History</h1>
+  <button mat-stroked-button type="button" (click)="refresh()" [disabled]="request.busy()">Refresh</button>
+</header>
+<deli-page-feedback [request]="request" />
+<form (ngSubmit)="filter()">
+  <fieldset class="form-row filters" [disabled]="request.busy()">
+    <mat-form-field appearance="outline">
+      <mat-label>Item</mat-label>
+      <select matNativeControl name="historyItem" [(ngModel)]="filters.itemId">
+        <option value="">All items</option>
+        @for (item of stock.items(); track item.id) { <option [value]="item.id">{{ item.name }}</option> }
+      </select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Date</mat-label>
+      <input matInput name="historyDate" type="date" [(ngModel)]="filters.date">
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Type</mat-label>
+      <select matNativeControl name="kind" [(ngModel)]="filters.kind">
+        <option value="">All movements</option><option value="RECEIPT">Receipt</option>
+        <option value="USAGE">Usage</option><option value="WASTE">Waste</option>
+        <option value="ADJUSTMENT">Correction</option>
+      </select>
+    </mat-form-field>
+    <button mat-stroked-button>Filter</button>
+  </fieldset>
+</form>
+@if (posting.correction; as form) {
+  <mat-card appearance="outlined" class="section-card">
+    <mat-card-content>
+      <h2>Correct {{ form.original.itemName }} entry</h2>
+      <p>Original change {{ form.original.delta }} {{ form.original.unit }} on {{ form.original.businessDate }}.</p>
+      <form #adjustForm="ngForm" (ngSubmit)="saveCorrection()">
+        <fieldset class="form-row" [disabled]="request.busy()">
+          <mat-form-field appearance="outline">
+            <mat-label>Signed change</mat-label>
+            <input matInput name="adjustment" type="number" step=".001" [(ngModel)]="form.quantity" required>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Correction reason</mat-label>
+            <input matInput name="reason" maxlength="200" [(ngModel)]="form.note" required>
+          </mat-form-field>
+          <button mat-flat-button [disabled]="request.stale() || adjustForm.invalid || form.quantity === 0">Save correction</button>
+          <button mat-button type="button" (click)="posting.correction = null">Cancel</button>
+        </fieldset>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}
+<deli-movement-table [movements]="movements()" [canCorrect]="canCorrect()"
+  [disabled]="request.busy() || request.stale()" (correct)="startCorrection($event)" />
+@if (page || hasNext()) {
+  <div class="actions pagination">
+    <button mat-stroked-button type="button" [disabled]="request.busy() || page === 0" (click)="changePage(page - 1)">Previous</button>
+    <button mat-stroked-button type="button" [disabled]="request.busy() || !hasNext()" (click)="changePage(page + 1)">Next</button>
+  </div>
+}

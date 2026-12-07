@@ -1,0 +1,68 @@
+<header class="page-head">
+  <h1>Shipments</h1>
+  <button mat-stroked-button type="button" (click)="refresh()" [disabled]="request.busy()">Refresh</button>
+</header>
+<deli-page-feedback [request]="request" />
+<mat-card appearance="outlined">
+  <mat-card-content>
+    <h2>Receive a delivery</h2>
+    <form #receiptForm="ngForm" (ngSubmit)="receive()">
+      <fieldset [disabled]="request.busy()">
+        <mat-form-field appearance="outline" class="reference">
+          <mat-label>Delivery reference</mat-label>
+          <input matInput name="reference" maxlength="120" [(ngModel)]="posting.shipment.reference" required>
+        </mat-form-field>
+        @for (line of posting.shipment.lines; track line; let i = $index) {
+          <fieldset class="form-row shipment-line">
+            <legend>Line {{ i + 1 }}</legend>
+            <mat-form-field appearance="outline">
+              <mat-label>Item</mat-label>
+              <select matNativeControl [name]="'receiptItem' + i" [(ngModel)]="line.itemId" required>
+                <option value="">Select an item</option>
+                @for (item of stock.activeItems(); track item.id) {
+                  <option [value]="item.id">{{ item.name }} ({{ item.unit }})</option>
+                }
+              </select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Quantity</mat-label>
+              <input matInput [name]="'receiptQuantity' + i" type="number" min=".001" step=".001" [(ngModel)]="line.quantity" required>
+            </mat-form-field>
+            @if (posting.shipment.lines.length > 1) {
+              <button mat-button type="button" (click)="removeLine(i)">Remove line</button>
+            }
+          </fieldset>
+        }
+        <div class="actions">
+          <button mat-stroked-button type="button" (click)="addLine()" [disabled]="posting.shipment.lines.length >= 50">Add line</button>
+          <button mat-flat-button [disabled]="request.stale() || receiptForm.invalid">Receive shipment</button>
+        </div>
+      </fieldset>
+    </form>
+  </mat-card-content>
+</mat-card>
+<h2 class="section-title">Shipment history</h2>
+<mat-accordion multi>
+  @for (receipt of shipments(); track receipt.id) {
+    <mat-expansion-panel>
+      <mat-expansion-panel-header>
+        <mat-panel-title>{{ receipt.reference }}</mat-panel-title>
+        <mat-panel-description>{{ receipt.receivedAt | date:'medium' }} · {{ receipt.author }}</mat-panel-description>
+      </mat-expansion-panel-header>
+      <ul class="compact-list">
+        @for (line of receipt.lines; track line.id) {
+          <li>{{ line.itemName }} · {{ line.delta | number:'1.0-3' }} {{ line.unit }} ·
+            {{ line.status === 'REVIEWED' ? 'Reviewed' : 'Pending review' }}</li>
+        }
+      </ul>
+    </mat-expansion-panel>
+  } @empty {
+    <p class="muted">{{ request.busy() ? 'Loading shipments…' : 'No shipments to display.' }}</p>
+  }
+</mat-accordion>
+@if (page || hasNext()) {
+  <div class="actions pagination">
+    <button mat-stroked-button type="button" [disabled]="request.busy() || page === 0" (click)="changePage(page - 1)">Previous</button>
+    <button mat-stroked-button type="button" [disabled]="request.busy() || !hasNext()" (click)="changePage(page + 1)">Next</button>
+  </div>
+}

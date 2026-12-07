@@ -1,0 +1,22 @@
+<main class="sign-in-page">
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-card-title><h1>Deli Inventory</h1></mat-card-title>
+      <mat-card-subtitle>Sign in with your staff account.</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      @if (session.notice()) { <p class="notice error" role="alert">{{ session.notice() }}</p> }
+      <form #login="ngForm" (ngSubmit)="signIn()" class="stack sign-in-form">
+        <mat-form-field appearance="outline">
+          <mat-label>Username</mat-label>
+          <input matInput name="username" autocomplete="username" [(ngModel)]="username" required>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Password</mat-label>
+          <input matInput name="password" type="password" autocomplete="current-password" [(ngModel)]="password" required>
+        </mat-form-field>
+        <button mat-flat-button [disabled]="busy() || login.invalid">Sign in</button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</main>

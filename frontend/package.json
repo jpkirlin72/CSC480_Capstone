@@ -1,0 +1,38 @@
+{
+  "name": "deli-inventory-ui",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "start": "npm run dev",
+    "dev": "ng serve --host 127.0.0.1 --port 4200",
+    "watch": "ng serve --host 127.0.0.1 --port 4200",
+    "build": "ng build",
+    "test": "ng test --watch=false",
+    "test:watch": "ng test --watch",
+    "lint": "eslint src --max-warnings=0",
+    "check": "npm run lint && npm test && npm run build"
+  },
+  "dependencies": {
+    "@angular/cdk": "22.0.0",
+    "@angular/common": "22.0.0",
+    "@angular/compiler": "22.0.0",
+    "@angular/core": "22.0.0",
+    "@angular/forms": "22.0.0",
+    "@angular/material": "22.0.0",
+    "@angular/platform-browser": "22.0.0",
+    "@angular/router": "22.0.0",
+    "rxjs": "7.8.2",
+    "tslib": "2.8.1"
+  },
+  "devDependencies": {
+    "@angular/build": "22.0.0",
+    "@angular/cli": "22.0.0",
+    "@angular/compiler-cli": "22.0.0",
+    "@eslint/js": "10.0.1",
+    "eslint": "10.16.0",
+    "jsdom": "29.0.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "4.1.0"
+  }
+}
